@@ -16,12 +16,14 @@ const Index = () => {
       email: formData.get('email'),
       phone: formData.get('phone'),
       address: formData.get('address'),
+      currentInstitution: formData.get('currentInstitution'),
+      previousInstitution: formData.get('previousInstitution'),
       bankName: formData.get('bankName'),
       accountNumber: formData.get('accountNumber'),
     };
 
     try {
-      const response = await fetch('https://YOUR_N8N_WEBHOOK_URL_GOES_HERE', {
+      const response = await fetch('https://horribly-destined-tomcat.ngrok-free.app/webhook/f0cd06ac-4b31-4dae-a81d-f782c2e3a609', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -111,6 +113,38 @@ const Index = () => {
                   type="text"
                   id="address"
                   name="address"
+                  required
+                  className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Work & Education History Section */}
+          <div>
+            <h2 className="text-2xl font-bold text-card-foreground mb-4">Work & Education History</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="currentInstitution" className="block text-sm font-medium text-card-foreground mb-2">
+                  Current Institution
+                </label>
+                <input
+                  type="text"
+                  id="currentInstitution"
+                  name="currentInstitution"
+                  required
+                  className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="previousInstitution" className="block text-sm font-medium text-card-foreground mb-2">
+                  Previous Institution
+                </label>
+                <input
+                  type="text"
+                  id="previousInstitution"
+                  name="previousInstitution"
                   required
                   className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
                 />
