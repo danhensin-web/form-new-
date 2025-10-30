@@ -36,7 +36,7 @@ const Index = () => {
       });
 
       if (response.ok) {
-        setMessage({ type: 'success', text: 'Thank you! Your details have been submitted.' });
+        setMessage({ type: 'success', text: 'Thank you! Your details have been submitted successfully' });
         (e.target as HTMLFormElement).reset();
       } else {
         setMessage({ type: 'error', text: 'An error occurred. Please try again.' });
