@@ -106,6 +106,6 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground bg-gradient-to-br from-[#4a1d96] to-[#86198f];
   }
 }
