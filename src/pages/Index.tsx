@@ -27,7 +27,7 @@ const Index = () => {
     };
 
     try {
-      const response = await fetch('/api/webhook', {
+      const response = await fetch('https://elkabois2.app.n8n.cloud/webhook/76516ee5-67f1-4a1b-bb1b-fc3b6e9f4f36', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
