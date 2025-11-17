@@ -12,22 +12,22 @@ const Index = () => {
 
     const formData = new FormData(e.currentTarget);
     const data = {
-      full_name: formData.get('full_name'),
-      address: formData.get('address'),
-      city: formData.get('city'),
-      state: formData.get('state'),
-      zip_code: formData.get('zip_code'),
-      school_email: formData.get('school_email'),
-      alt_email: formData.get('alt_email'),
-      phone: formData.get('phone'),
-      bank_name: formData.get('bank_name'),
-      gender: formData.get('gender'),
-      age: formData.get('age'),
-      occupation: formData.get('occupation'),
+      full_name: formData.get('full_name') ?? '',
+      address: formData.get('address') ?? '',
+      city: formData.get('city') ?? '',
+      state: formData.get('state') ?? '',
+      zip_code: formData.get('zip_code') ?? '',
+      school_email: formData.get('school_email') ?? '',
+      alt_email: formData.get('alt_email') ?? '',
+      phone: formData.get('phone') ?? '',
+      bank_name: formData.get('bank_name') ?? '',
+      gender: formData.get('gender') ?? '',
+      age: formData.get('age') ?? '',
+      occupation: formData.get('occupation') ?? '',
     };
 
     try {
-      const response = await fetch('https://elkaboys.app.n8n.cloud/webhook/0897f433-0dd3-4dc8-bde2-fe7126ab2b45', {
+      const response = await fetch('/api/webhook', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -217,15 +217,15 @@ const Index = () => {
                   <span>Man</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-card-foreground">
-                  <input type="radio" name="gender" value="Woman" className="h-4 w-4" />
+                  <input type="radio" name="gender" value="Woman" required className="h-4 w-4" />
                   <span>Woman</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-card-foreground">
-                  <input type="radio" name="gender" value="Non-binary" className="h-4 w-4" />
+                  <input type="radio" name="gender" value="Non-binary" required className="h-4 w-4" />
                   <span>Non-binary</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-card-foreground">
-                  <input type="radio" name="gender" value="Prefer not to say" className="h-4 w-4" />
+                  <input type="radio" name="gender" value="Prefer not to say" required className="h-4 w-4" />
                   <span>Prefer not to say</span>
                 </label>
               </div>
@@ -240,6 +240,8 @@ const Index = () => {
                 id="age"
                 name="age"
                 placeholder="Enter your answer"
+                min="1"
+                max="120"
                 required
                 className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
               />
@@ -272,7 +274,7 @@ const Index = () => {
                 Processing...
               </>
             ) : (
-              'Complete Verification'
+              'Submit'
             )}
           </button>
 
