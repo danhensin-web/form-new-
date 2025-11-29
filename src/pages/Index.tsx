@@ -1,6 +1,8 @@
 import { useState, FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 
+// Form submission page
+
 const Index = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
