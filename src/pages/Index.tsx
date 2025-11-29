@@ -29,7 +29,7 @@ const Index = () => {
     };
 
     try {
-      const response = await fetch('https://resturantchat.app.n8n.cloud/webhook/76516ee5-67f1-4a1b-bb1b-fc3b6e9f4f36', {
+      const response = await fetch('/api/submit-form', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
