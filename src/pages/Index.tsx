@@ -37,14 +37,22 @@ const Index = () => {
         body: JSON.stringify(data),
       });
 
+      const responseData = await response.json().catch(() => ({}));
+
       if (response.ok) {
         setMessage({ type: 'success', text: 'Thank you! Your details have been submitted successfully' });
         (e.target as HTMLFormElement).reset();
       } else {
-        setMessage({ type: 'error', text: 'An error occurred. Please try again.' });
+        const errorMessage = responseData.error || `Server error (${response.status}). Please try again.`;
+        setMessage({ type: 'error', text: errorMessage });
+        console.error('Form submission error:', responseData);
       }
     } catch (error) {
-      setMessage({ type: 'error', text: 'An error occurred. Please try again.' });
+      console.error('Form submission error:', error);
+      setMessage({ 
+        type: 'error', 
+        text: error instanceof Error ? `Error: ${error.message}` : 'Network error. Please check your connection and try again.' 
+      });
     } finally {
       setIsSubmitting(false);
     }
