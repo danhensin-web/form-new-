@@ -22,7 +22,7 @@ export default async function handler(
   try {
     // Forward the request to n8n webhook
     const n8nResponse = await fetch(
-      'https://resturantchat.app.n8n.cloud/webhook/76516ee5-67f1-4a1b-bb1b-fc3b6e9f4f36',
+      'https://danhensin.app.n8n.cloud/webhook/df6d7c8b-3e62-4d1c-a876-cfeb69bc84e9',
       {
         method: 'POST',
         headers: {

@@ -10,12 +10,12 @@ export default defineConfig(({ mode }) => ({
     port: 8080,
     proxy: {
       '/api': {
-        target: 'https://resturantchat.app.n8n.cloud',
+        target: 'https://danhensin.app.n8n.cloud',
         changeOrigin: true,
         rewrite: (path) => {
           // In development, proxy directly to n8n webhook
           if (path === '/api/submit-form') {
-            return '/webhook/76516ee5-67f1-4a1b-bb1b-fc3b6e9f4f36';
+            return '/webhook/df6d7c8b-3e62-4d1c-a876-cfeb69bc84e9';
           }
           return path;
         },
