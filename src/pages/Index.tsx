@@ -37,15 +37,30 @@ const Index = () => {
         body: JSON.stringify(data),
       });
 
-      const responseData = await response.json().catch(() => ({}));
+      let responseData;
+      try {
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          responseData = await response.json();
+        } else {
+          const text = await response.text();
+          responseData = { message: text || 'Unknown response' };
+        }
+      } catch (parseError) {
+        responseData = { error: `Failed to parse response (${response.status})` };
+      }
 
       if (response.ok) {
         setMessage({ type: 'success', text: 'Thank you! Your details have been submitted successfully' });
         (e.target as HTMLFormElement).reset();
       } else {
-        const errorMessage = responseData.error || `Server error (${response.status}). Please try again.`;
+        const errorMessage = responseData?.error || responseData?.message || `Server error (${response.status}). Please try again.`;
         setMessage({ type: 'error', text: errorMessage });
-        console.error('Form submission error:', responseData);
+        console.error('Form submission error:', {
+          status: response.status,
+          statusText: response.statusText,
+          data: responseData
+        });
       }
     } catch (error) {
       console.error('Form submission error:', error);

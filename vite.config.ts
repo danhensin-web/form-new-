@@ -31,6 +31,13 @@ export default defineConfig(({ mode }) => ({
               res.end();
               return;
             }
+            // Ensure Content-Type is set for POST requests
+            if (req.method === 'POST' && req.headers['content-type']) {
+              proxyReq.setHeader('Content-Type', req.headers['content-type']);
+            }
+          });
+          proxy.on('error', (err, req, res) => {
+            console.error('Proxy error:', err);
           });
         },
       },

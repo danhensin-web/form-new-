@@ -1,14 +1,23 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { google } from 'googleapis';
+
+// Initialize Google Sheets API
+const getGoogleSheetsClient = () => {
+  const auth = new google.auth.GoogleAuth({
+    credentials: {
+      client_email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+      private_key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+    },
+    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+  });
+
+  return google.sheets({ version: 'v4', auth });
+};
 
 export default async function handler(
   request: VercelRequest,
   response: VercelResponse,
 ) {
-  // Only allow POST requests
-  if (request.method !== 'POST') {
-    return response.status(405).json({ error: 'Method not allowed' });
-  }
-
   // Set CORS headers
   response.setHeader('Access-Control-Allow-Origin', '*');
   response.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -19,28 +28,102 @@ export default async function handler(
     return response.status(200).end();
   }
 
-  try {
-    // Forward the request to n8n webhook
-    const n8nResponse = await fetch(
-      'https://danhensin.app.n8n.cloud/webhook/df6d7c8b-3e62-4d1c-a876-cfeb69bc84e9',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(request.body),
-      }
-    );
+  // Only allow POST requests
+  if (request.method !== 'POST') {
+    return response.status(405).json({ error: 'Method not allowed' });
+  }
 
-    const data = await n8nResponse.json().catch(() => ({}));
-
-    // Return the response from n8n
-    return response.status(n8nResponse.status).json(data);
-  } catch (error) {
-    console.error('Error forwarding request to n8n:', error);
+  // Validate environment variables
+  if (!process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY || !process.env.GOOGLE_SHEET_ID) {
+    console.error('Missing required environment variables');
     return response.status(500).json({ 
-      error: 'Failed to submit form. Please try again.' 
+      error: 'Server configuration error. Please contact support.' 
+    });
+  }
+
+  try {
+    const {
+      full_name,
+      address,
+      city,
+      state,
+      zip_code,
+      school_email,
+      alt_email,
+      phone,
+      bank_name,
+      gender,
+      age,
+      occupation,
+    } = request.body;
+
+    // Validate required fields
+    if (!full_name || !address || !city || !state || !zip_code || 
+        !school_email || !alt_email || !phone || !bank_name || 
+        !gender || !age || !occupation) {
+      return response.status(400).json({ 
+        error: 'All fields are required' 
+      });
+    }
+
+    // Get Google Sheets client
+    const sheets = getGoogleSheetsClient();
+
+    // Create timestamp
+    const timestamp = new Date().toISOString();
+
+    // Prepare row data (order must match header row in Google Sheet)
+    const rowData = [
+      timestamp,
+      full_name,
+      address,
+      city,
+      state,
+      zip_code,
+      school_email,
+      alt_email,
+      phone,
+      bank_name,
+      gender,
+      age,
+      occupation,
+    ];
+
+    // Append data to Google Sheet
+    await sheets.spreadsheets.values.append({
+      spreadsheetId: process.env.GOOGLE_SHEET_ID,
+      range: 'Sheet1!A:M', // Columns A through M (13 columns)
+      valueInputOption: 'USER_ENTERED',
+      requestBody: {
+        values: [rowData],
+      },
+    });
+
+    return response.status(200).json({ 
+      success: true,
+      message: 'Form submitted successfully' 
+    });
+
+  } catch (error) {
+    console.error('Error submitting to Google Sheets:', error);
+    
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    
+    // Check for common Google API errors
+    if (errorMessage.includes('PERMISSION_DENIED')) {
+      return response.status(500).json({ 
+        error: 'Permission denied. Please ensure the service account has access to the spreadsheet.' 
+      });
+    }
+    
+    if (errorMessage.includes('NOT_FOUND')) {
+      return response.status(500).json({ 
+        error: 'Spreadsheet not found. Please check the GOOGLE_SHEET_ID configuration.' 
+      });
+    }
+
+    return response.status(500).json({ 
+      error: `Failed to submit form: ${errorMessage}. Please try again.` 
     });
   }
 }
-
