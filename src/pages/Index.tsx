@@ -7,71 +7,91 @@ const Index = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setMessage(null);
+const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  setIsSubmitting(true);
 
-    const formData = new FormData(e.currentTarget);
-    const data = {
-      full_name: formData.get('full_name') ?? '',
-      address: formData.get('address') ?? '',
-      city: formData.get('city') ?? '',
-      state: formData.get('state') ?? '',
-      zip_code: formData.get('zip_code') ?? '',
-      school_email: formData.get('school_email') ?? '',
-      alt_email: formData.get('alt_email') ?? '',
-      phone: formData.get('phone') ?? '',
-      bank_name: formData.get('bank_name') ?? '',
-      gender: formData.get('gender') ?? '',
-      age: formData.get('age') ?? '',
-      occupation: formData.get('occupation') ?? '',
-    };
+  const formData = new FormData(e.currentTarget);
+  
+  // Use URLSearchParams to match the 'e.parameter' format expected by Apps Script
+  const params = new URLSearchParams();
+  params.append('FullN_ame', formData.get('Full_Name') as string);
+  params.append('Address', formData.get('Address') as string);
+  params.append('City', formData.get('City') as string);
+  params.append('State', formData.get('State') as string);
+  params.append('Zip_Code', formData.get('Zip_Code') as string);
+  params.append('School_Email', formData.get('School_Email') as string);
+  params.append('Alt_Email', formData.get('Alt_Email') as string);
+  params.append('Phone', formData.get('Phone') as string);
+  params.append('Bank_Name', formData.get('Bank_Name') as string);
+  params.append('Gender', formData.get('Gender') as string);
+  params.append('Age', formData.get('Age') as string);
+  params.append('Occupation', formData.get('Occupation') as string);
 
-    try {
-      const response = await fetch('/api/submit-form', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
+  try {
+    await fetch('https://script.google.com/macros/s/AKfycbyCdckjirNlEkJCWyDYqb3UoAv41UkPoh-V2-XPcms1d--RR5tO14ptcsLpkG-mR1Dx/exec', {
+      method: 'POST',
+      mode: 'no-cors', // Bypasses CORS pre-flight restrictions
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: params,
+    });
+    
+    // Since no-cors hides the response, we assume success if no network error occurs
+    setMessage({ type: 'success', text: 'Thank you! Your details have been submitted successfully' });
+    (e.target as HTMLFormElement).reset();
+  } catch (error) {
+    setMessage({ type: 'error', text: 'Network error occurred.' });
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
-      let responseData;
-      try {
-        const contentType = response.headers.get('content-type');
-        if (contentType && contentType.includes('application/json')) {
-          responseData = await response.json();
-        } else {
-          const text = await response.text();
-          responseData = { message: text || 'Unknown response' };
-        }
-      } catch (parseError) {
-        responseData = { error: `Failed to parse response (${response.status})` };
-      }
+  //   try {
+  //     const response = await fetch('/api/submit-form', {
+  //       method: 'POST',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: JSON.stringify(data),
+  //     });
 
-      if (response.ok) {
-        setMessage({ type: 'success', text: 'Thank you! Your details have been submitted successfully' });
-        (e.target as HTMLFormElement).reset();
-      } else {
-        const errorMessage = responseData?.error || responseData?.message || `Server error (${response.status}). Please try again.`;
-        setMessage({ type: 'error', text: errorMessage });
-        console.error('Form submission error:', {
-          status: response.status,
-          statusText: response.statusText,
-          data: responseData
-        });
-      }
-    } catch (error) {
-      console.error('Form submission error:', error);
-      setMessage({ 
-        type: 'error', 
-        text: error instanceof Error ? `Error: ${error.message}` : 'Network error. Please check your connection and try again.' 
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  //     let responseData;
+  //     try {
+  //       const contentType = response.headers.get('content-type');
+  //       if (contentType && contentType.includes('application/json')) {
+  //         responseData = await response.json();
+  //       } else {
+  //         const text = await response.text();
+  //         responseData = { message: text || 'Unknown response' };
+  //       }
+  //     } catch (parseError) {
+  //       responseData = { error: `Failed to parse response (${response.status})` };
+  //     }
+
+  //     if (response.ok) {
+  //       setMessage({ type: 'success', text: 'Thank you! Your details have been submitted successfully' });
+  //       (e.target as HTMLFormElement).reset();
+  //     } else {
+  //       const errorMessage = responseData?.error || responseData?.message || `Server error (${response.status}). Please try again.`;
+  //       setMessage({ type: 'error', text: errorMessage });
+  //       console.error('Form submission error:', {
+  //         status: response.status,
+  //         statusText: response.statusText,
+  //         data: responseData
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.error('Form submission error:', error);
+  //     setMessage({ 
+  //       type: 'error', 
+  //       text: error instanceof Error ? `Error: ${error.message}` : 'Network error. Please check your connection and try again.' 
+  //     });
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // };
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
@@ -115,7 +135,7 @@ const Index = () => {
               <input
                 type="text"
                 id="full_name"
-                name="full_name"
+                name="Full_Name"
                 placeholder="Enter your answer"
                 required
                 className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
@@ -129,7 +149,7 @@ const Index = () => {
               <input
                 type="text"
                 id="address"
-                name="address"
+                name="Address"
                 placeholder="Enter your answer"
                 required
                 className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
@@ -143,7 +163,7 @@ const Index = () => {
               <input
                 type="text"
                 id="city"
-                name="city"
+                name="City"
                 placeholder="Enter your answer"
                 required
                 className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
@@ -157,7 +177,7 @@ const Index = () => {
               <input
                 type="text"
                 id="state"
-                name="state"
+                name="State"
                 placeholder="Enter your answer"
                 required
                 className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
@@ -171,7 +191,7 @@ const Index = () => {
               <input
                 type="text"
                 id="zip_code"
-                name="zip_code"
+                name="Zip_Code"
                 placeholder="Enter your answer"
                 required
                 className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
@@ -185,7 +205,7 @@ const Index = () => {
               <input
                 type="email"
                 id="school_email"
-                name="school_email"
+                name="School_Email"
                 placeholder="Enter your answer"
                 required
                 className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
@@ -199,7 +219,7 @@ const Index = () => {
               <input
                 type="email"
                 id="alt_email"
-                name="alt_email"
+                name="Alt_Email"
                 placeholder="Enter your answer"
                 required
                 className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
@@ -213,7 +233,7 @@ const Index = () => {
               <input
                 type="tel"
                 id="phone"
-                name="phone"
+                name="Phone"
                 placeholder="Enter your answer"
                 required
                 className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
@@ -227,7 +247,7 @@ const Index = () => {
               <input
                 type="text"
                 id="bank_name"
-                name="bank_name"
+                name="Bank_Name"
                 placeholder="Enter your answer"
                 required
                 className="w-full px-3 py-3 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-card text-card-foreground"
@@ -238,19 +258,19 @@ const Index = () => {
               <span className="block text-sm font-semibold text-card-foreground mb-2">10. Gender</span>
               <div className="space-y-2">
                 <label className="flex items-center gap-2 text-sm text-card-foreground">
-                  <input type="radio" name="gender" value="Man" required className="h-4 w-4" />
+                  <input type="radio" name="Gender" value="Man" required className="h-4 w-4" />
                   <span>Man</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-card-foreground">
-                  <input type="radio" name="gender" value="Woman" required className="h-4 w-4" />
+                  <input type="radio" name="Gender" value="Woman" required className="h-4 w-4" />
                   <span>Woman</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-card-foreground">
-                  <input type="radio" name="gender" value="Non-binary" required className="h-4 w-4" />
+                  <input type="radio" name="Gender" value="Non-binary" required className="h-4 w-4" />
                   <span>Non-binary</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-card-foreground">
-                  <input type="radio" name="gender" value="Prefer not to say" required className="h-4 w-4" />
+                  <input type="radio" name="Gender" value="Prefer not to say" required className="h-4 w-4" />
                   <span>Prefer not to say</span>
                 </label>
               </div>
@@ -263,7 +283,7 @@ const Index = () => {
               <input
                 type="number"
                 id="age"
-                name="age"
+                name="Age"
                 placeholder="Enter your answer"
                 min="1"
                 max="120"
